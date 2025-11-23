@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Local-first photo album organization application">
+    <title>Photo Albums</title>
+    
+    <!-- Preconnect to fonts and CDN -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- System fonts fallback -->
+    <style>
+        /* System font stack */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            color: #333333;
+        }
+        
+        /* Prevent FOUC */
+        .app-loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-size: 18px;
+        }
+        
+        /* Hide content until JS loads */
+        #app {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading fallback for non-JS users -->
+    <noscript>
+        <div class="app-loading">
+            <div>
+                <h1>Photo Albums</h1>
+                <p>This application requires JavaScript to function.</p>
+                <p>Please enable JavaScript and refresh the page.</p>
+            </div>
+        </div>
+    </noscript>
+
+    <!-- Loading state while app initializes -->
+    <div id="loading" class="app-loading">
+        <div>
+            <h1>Loading Photo Albums...</h1>
+            <p>Please wait while we set up your photo library.</p>
+        </div>
+    </div>
+
+    <!-- Main application container -->
+    <div id="app" style="display: none;">
+        <!-- Header -->
+        <header id="app-header">
+            <div class="header-content">
+                <h1 class="app-title">Photo Albums</h1>
+                <div class="header-actions">
+                    <button id="search-toggle" class="btn btn-secondary" title="Search">
+                        🔍
+                    </button>
+                    <button id="settings-toggle" class="btn btn-secondary" title="Settings">
+                        ⚙️
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search Bar (hidden by default) -->
+        <div id="search-container" class="search-container" style="display: none;">
+            <input 
+                type="text" 
+                id="search-input" 
+                class="search-input" 
+                placeholder="Search photos by filename or metadata..."
+                autocomplete="off"
+            >
+            <button id="search-clear" class="btn btn-secondary" title="Clear search">
+                ✕
+            </button>
+        </div>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <!-- Album View -->
+            <div id="album-view" class="view">
+                <div class="view-header">
+                    <h2>Albums</h2>
+                    <div class="view-actions">
+                        <label for="file-input" class="btn btn-primary">
+                            📁 Add Photos
+                        </label>
+                        <input 
+                            type="file" 
+                            id="file-input" 
+                            multiple 
+                            accept="image/*"
+                            style="display: none;"
+                        >
+                        <div id="drop-zone" class="drop-zone">
+                            <p>📷 Drag and drop photos here</p>
+                            <p>or click to browse</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="album-grid" class="album-grid">
+                    <!-- Albums will be populated here -->
+                </div>
+            </div>
+
+            <!-- Photo View (hidden by default) -->
+            <div id="photo-view" class="view" style="display: none;">
+                <div class="view-header">
+                    <button id="back-to-albums" class="btn btn-secondary">
+                        ← Back to Albums
+                    </button>
+                    <h2 id="current-album-title">Album Photos</h2>
+                    <div class="view-actions">
+                        <span id="photo-count" class="photo-count">0 photos</span>
+                    </div>
+                </div>
+                <div id="photo-grid" class="photo-grid">
+                    <!-- Photos will be populated here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Error/Message Container -->
+        <div id="message-container" class="message-container"></div>
+
+        <!-- Photo Modal (hidden by default) -->
+        <div id="photo-modal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <button id="modal-close" class="modal-close">×</button>
+                <img id="modal-image" class="modal-image" src="" alt="">
+                <div class="modal-info">
+                    <h3 id="modal-filename"></h3>
+                    <div id="modal-metadata"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Styles -->
+    <link rel="stylesheet" href="./styles/main.css">
+    
+    <!-- Application Script -->
+    <script type="module" src="./main.js"></script>
+</body>
+</html>
