@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest'
+import { Album } from '../../src/models/album.js'
 
 describe('Album Model', () => {
   describe('Album Creation', () => {

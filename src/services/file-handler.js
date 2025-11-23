@@ -4,6 +4,7 @@
  */
 import exifr from 'exifr'
 import { databaseService } from './database.js'
+import { Photo } from '../models/photo.js'
 
 export class FileService {
   constructor() {
@@ -49,7 +50,7 @@ export class FileService {
   /**
    * Process a single file
    * @param {File} file - File to process
-   * @returns {Promise<object>} Processed file data
+   * @returns {Promise<object>} Processed file data with Photo instance
    */
   async processFile(file) {
     // Validate file
@@ -59,9 +60,18 @@ export class FileService {
 
     // Check for duplicates
     const hash = await this.calculateFileHash(file)
-    const existingPhoto = await databaseService.get('photos', hash)
+    const existingPhoto = await databaseService.getByIndex('photos', 'by-hash', hash)
     if (existingPhoto) {
-      throw new Error(`Duplicate file: ${file.name}`)
+      // Return photo marked as duplicate instead of throwing
+      return {
+        photo: new Photo({
+          ...existingPhoto,
+          isDuplicate: true,
+          originalPhotoId: existingPhoto.id
+        }),
+        thumbnail: null,
+        success: true
+      }
     }
 
     // Extract metadata
@@ -72,15 +82,13 @@ export class FileService {
     // Generate thumbnail
     const thumbnail = await this.generateThumbnail(file)
 
-    // Create photo object
-    const photo = {
-      id: crypto.randomUUID(),
+    // Create Photo instance
+    const photo = new Photo({
       filename: file.name,
       filePath: URL.createObjectURL(file), // Local file reference
       fileSize: file.size,
       mimeType: file.type,
       dateTaken: this.formatDateFromMetadata(metadata),
-      dateAdded: new Date(),
       dateModified: new Date(file.lastModified),
       width: dimensions.width,
       height: dimensions.height,
@@ -88,10 +96,9 @@ export class FileService {
       thumbnailPath: URL.createObjectURL(thumbnail),
       metadata,
       hash
-    }
+    })
 
     return {
-      file,
       photo,
       thumbnail,
       success: true
@@ -320,6 +327,24 @@ export class FileService {
       reader.onerror = reject
       reader.readAsDataURL(file)
     })
+  }
+
+  /**
+   * Check if MIME type is supported
+   * @param {string} mimeType - MIME type to check
+   * @returns {boolean} Whether the MIME type is supported
+   */
+  isSupportedMimeType(mimeType) {
+    return this.supportedMimeTypes.includes(mimeType)
+  }
+
+  /**
+   * Check if file size is within limits
+   * @param {File} file - File to check
+   * @returns {boolean} Whether file size is valid
+   */
+  isValidFileSize(file) {
+    return file.size <= this.maxFileSize
   }
 }
 

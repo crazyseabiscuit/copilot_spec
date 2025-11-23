@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest'
+import { Photo } from '../../src/models/photo.js'
 
 describe('Photo Model', () => {
   describe('Photo Creation', () => {
@@ -149,10 +150,13 @@ describe('Photo Model', () => {
         fileSize: null,
         width: null,
         height: null,
+        orientation: 1,
         mimeType: null,
         dateAdded: photo.dateAdded,
+        dateModified: photo.dateModified,
         dateTaken: null,
-        metadata: { test: 'data' }
+        metadata: { test: 'data' },
+        hash: null
       })
     })
 

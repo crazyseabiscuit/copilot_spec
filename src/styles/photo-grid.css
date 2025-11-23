@@ -1,0 +1,349 @@
+/**
+ * Photo Grid Styles
+ * CSS Grid-based photo layout with responsive design and animations
+ */
+
+/* Base photo grid container */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  padding: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 1200px) {
+  .photo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .photo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .photo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 6px;
+    padding: 6px;
+  }
+}
+
+/* Photo grid item */
+.photo-grid-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f8f9fa;
+  aspect-ratio: 1;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.photo-grid-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  z-index: 10;
+}
+
+/* Photo grid image */
+.photo-grid-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.photo-grid-item:hover img {
+  transform: scale(1.05);
+}
+
+/* Photo grid overlay (shows on hover) */
+.photo-grid-item-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+  color: white;
+  padding: 12px;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+
+.photo-grid-item:hover .photo-grid-item-overlay {
+  transform: translateY(0);
+}
+
+.photo-grid-item-title {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photo-grid-item-meta {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+/* Loading skeleton for photo grid */
+.photo-grid-skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Selection states */
+.photo-grid-item.selected {
+  border: 3px solid #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.photo-grid-item.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  background: #007bff;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+  z-index: 1;
+}
+
+/* Error state */
+.photo-grid-item.error {
+  background: #fee;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #c00;
+  font-size: 24px;
+}
+
+.photo-grid-item.error::before {
+  content: '⚠️';
+  margin-bottom: 8px;
+}
+
+/* Empty state */
+.photo-grid-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.photo-grid-empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.photo-grid-empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.photo-grid-empty-text {
+  font-size: 14px;
+  max-width: 400px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+/* Virtual scrolling container */
+.photo-grid-virtual-container {
+  height: 100vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.photo-grid-virtual-spacer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+/* Performance optimizations */
+.photo-grid-item img {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .photo-grid-item,
+  .photo-grid-item img,
+  .photo-grid-item-overlay {
+    transition: none;
+  }
+  
+  .photo-grid-item:hover {
+    transform: none;
+  }
+  
+  .photo-grid-item:hover img {
+    transform: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .photo-grid-item {
+    border: 1px solid #000;
+  }
+  
+  .photo-grid-item:hover {
+    border-width: 2px;
+  }
+}
+
+/* Focus styles for accessibility */
+.photo-grid-item:focus {
+  outline: 2px solid #007bff;
+  outline-offset: 2px;
+}
+
+.photo-grid-item:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Print styles */
+@media print {
+  .photo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  
+  .photo-grid-item-overlay {
+    display: none;
+  }
+  
+  .photo-grid-item:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .photo-grid {
+    background: #1a1a1a;
+  }
+  
+  .photo-grid-item {
+    background: #2a2a2a;
+  }
+  
+  .photo-grid-empty {
+    color: #ccc;
+  }
+  
+  .photo-grid-skeleton {
+    background: linear-gradient(90deg, #2a2a2a 25%, #3a3a3a 50%, #2a2a2a 75%);
+  }
+}
+
+/* Animation classes for photo additions */
+.photo-grid-item-enter {
+  animation: photoGridItemEnter 0.3s ease-out;
+}
+
+@keyframes photoGridItemEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.photo-grid-item-exit {
+  animation: photoGridItemExit 0.3s ease-in;
+}
+
+@keyframes photoGridItemExit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* Masonry layout variant */
+.photo-grid.masonry {
+  grid-template-rows: masonry;
+  grid-auto-flow: dense;
+}
+
+.photo-grid.masonry .photo-grid-item {
+  grid-row: span var(--span, 1);
+}
+
+/* Staggered animation for batch loading */
+.photo-grid .photo-grid-item {
+  animation-delay: calc(var(--index) * 0.05s);
+}
+
+/* Hover delay to prevent accidental hover on mobile */
+@media (hover: hover) {
+  .photo-grid-item-overlay {
+    transition-delay: 0.2s;
+  }
+}
+
+/* Compact layout variant */
+.photo-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 4px;
+  padding: 8px;
+}
+
+.photo-grid.compact .photo-grid-item {
+  border-radius: 4px;
+}
+
+/* Large layout variant */
+.photo-grid.large {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+  padding: 24px;
+}
